@@ -1,0 +1,197 @@
+/* ==========================================================================
+   Artha Company — Global Styles
+   Token warna tersedia sebagai utility Tailwind (lihat tailwind.config.ts):
+   artha-navy (+ skala 50–950), artha-navy-dark, artha-blue, artha-sky, artha-mist, artha-ink
+   ========================================================================== */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --header-height: 5rem;
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: var(--header-height);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-white font-sans text-artha-ink antialiased;
+    overflow-x: hidden;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    @apply bg-artha-navy text-white;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-artha-blue ring-offset-2 ring-offset-white;
+  }
+
+  img {
+    @apply select-none;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #f1f5f9;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #b6c3d6;
+    border: 2px solid #f1f5f9;
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: theme('colors.artha.navy.DEFAULT');
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* ---------- Header (components/layout/Header.tsx) ---------- */
+  .site-header {
+    transition:
+      background-color 0.35s ease,
+      box-shadow 0.35s ease,
+      border-color 0.35s ease,
+      color 0.35s ease;
+  }
+  .site-header[data-tone='transparent'] {
+    @apply border-b border-transparent text-white;
+    background: linear-gradient(180deg, rgba(0, 15, 46, 0.55) 0%, rgba(0, 15, 46, 0) 100%);
+  }
+  .site-header[data-tone='solid'] {
+    @apply border-b border-slate-200/70 bg-white/90 text-artha-navy shadow-soft backdrop-blur-xl;
+  }
+
+  .nav-link {
+    @apply relative inline-flex items-center gap-1.5 py-2 text-[13.5px] font-semibold tracking-tight transition-opacity;
+  }
+  .nav-link::after {
+    content: '';
+    @apply absolute -bottom-0.5 left-0 h-[2px] w-full origin-left scale-x-0 rounded-full bg-current transition-transform duration-300;
+  }
+  .nav-link:hover::after,
+  .nav-link[aria-current='page']::after {
+    @apply scale-x-100;
+  }
+
+  /* ---------- Hero slider (features/home) ---------- */
+  .hero-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 1s ease-in-out,
+      visibility 1s;
+  }
+  .hero-slide.is-active {
+    opacity: 1;
+    visibility: visible;
+  }
+  .hero-slide .hero-media {
+    /* Skala sedikit membesar untuk menyembunyikan sudut gambar & memberi efek Ken Burns. */
+    transform: scale(1.14);
+    transition: transform 7s ease-out;
+  }
+  .hero-slide.is-active .hero-media {
+    transform: scale(1.06);
+  }
+  .hero-slide .hero-reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 0.7s var(--ease-out-expo),
+      transform 0.7s var(--ease-out-expo);
+  }
+  .hero-slide.is-active .hero-reveal {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ---------- Scroll reveal (components/ui/Reveal.tsx) ---------- */
+  .reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition:
+      opacity 0.8s var(--ease-out-expo),
+      transform 0.8s var(--ease-out-expo);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* ---------- Decorative backgrounds ---------- */
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, rgba(0, 38, 100, 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(0, 38, 100, 0.06) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+  .bg-grid-light {
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+  .mask-fade-b {
+    mask-image: linear-gradient(to bottom, #000 30%, transparent 100%);
+  }
+  .mask-radial {
+    mask-image: radial-gradient(ellipse at center, #000 20%, transparent 75%);
+  }
+
+  .text-gradient {
+    @apply bg-gradient-to-br from-artha-navy via-artha-navy-600 to-artha-blue bg-clip-text text-transparent;
+  }
+
+  /* ---------- Article typography (features/insight) ---------- */
+  .article-prose {
+    @apply text-[17px] leading-[1.85] text-slate-700;
+  }
+  .article-prose p + p {
+    @apply mt-6;
+  }
+  .article-prose h2 {
+    @apply mb-5 mt-14 text-2xl font-bold leading-snug tracking-tight text-artha-navy sm:text-[1.7rem];
+  }
+  .article-prose h3 {
+    @apply mb-3 mt-9 text-xl font-bold tracking-tight text-artha-navy;
+  }
+  .article-prose ul {
+    @apply mt-6 space-y-4;
+  }
+  .article-prose strong {
+    @apply font-bold text-artha-navy;
+  }
+}
