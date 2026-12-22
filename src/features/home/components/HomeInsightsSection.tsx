@@ -1,13 +1,13 @@
 import { Link } from 'react-router-dom';
 import { PAGE_PATHS } from '@/constants/navigation';
 import { ArrowRightIcon, buttonClasses, Container, Reveal, SectionHeading } from '@/components/ui';
-import { INSIGHT_ARTICLES, InsightCard } from '@/features/insight';
+import { InsightCard, useInsights } from '@/features/insight';
 import { useTranslation } from '@/lib/i18n';
 import { HOME_INSIGHTS_COPY } from '../constants';
 
 export function HomeInsightsSection() {
   const { t, pick } = useTranslation();
-  const articles = INSIGHT_ARTICLES.filter((article) => article.slug).slice(0, 3);
+  const articles = useInsights().slice(0, 3);
 
   return (
     <section id="home-insight" aria-labelledby="home-insights-heading" className="bg-slate-50 py-20 sm:py-28">
@@ -29,7 +29,7 @@ export function HomeInsightsSection() {
         </Reveal>
         <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
           {articles.map((article, index) => (
-            <Reveal key={article.title} delay={index * 100} className="h-full">
+            <Reveal key={article.slug} delay={index * 100} className="h-full">
               <InsightCard article={article} />
             </Reveal>
           ))}

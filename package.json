@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b",
-    "images": "node scripts/optimize-images.mjs"
+    "images": "node scripts/optimize-images.mjs",
+    "news:pull": "node scripts/news-pull.mjs"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.3",
