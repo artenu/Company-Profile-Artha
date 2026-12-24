@@ -10,3 +10,7 @@ dist-ssr
 .vscode/*
 !.vscode/extensions.json
 artha-website-deploy.zip
+
+# Insights articles: downloaded from the CMS by `npm run news:pull` (scripts/news-pull.mjs)
+src/content/news/articles.json
+public/news-images/

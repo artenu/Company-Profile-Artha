@@ -50,6 +50,7 @@ const id = {
   insight_back_all: 'Kembali ke semua Insight',
   insight_not_found: 'Insight tidak ditemukan',
   insight_back_to_list: 'Kembali ke Insight',
+  insight_published: 'Dipublikasikan {date}',
 
   // Careers
   careers_eyebrow: 'CAREERS AT ARTHA',
@@ -173,6 +174,7 @@ const en: Record<TranslationKey, string> = {
   insight_back_all: 'Back to all Insights',
   insight_not_found: 'Insight not found',
   insight_back_to_list: 'Back to Insight',
+  insight_published: 'Published {date}',
 
   // Careers
   careers_eyebrow: 'CAREERS AT ARTHA',

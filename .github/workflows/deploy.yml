@@ -1,14 +1,17 @@
 # Artha company profile: build, then upload dist/ to cPanel over FTPS.
-# - Pull request: build only.
-# - Push to main, or a manual run on main: build and deploy.
+# Two paths, like the Armada website:
+# - Code changes (push, pull request, manual run): "build" checks and builds; on main,
+#   "deploy" then uploads dist/.
+# - Article changes: the "Publish" button of the CMS (artha-cms) sends a repository_dispatch
+#   event ("cms-publish"), and every night at 00:05 WIB a run refreshes the articles.
+#   Both run "publish": one job that downloads the articles, builds and uploads.
 #
 # One-time setup in GitHub → Settings → Secrets and variables → Actions:
 #   Secret:    FTP_PASSWORD
-#   Variables: FTP_SERVER         FTP hostname from cPanel, without ftp://
-#              FTP_USERNAME       full name of Artha's own FTP account, e.g. deploy@<artha-domain>
-#              FTP_SERVER_DIR     site folder relative to where the FTP account opens, ending in "/".
-#                                 Default "./" (account opens in public_html). Use "public_html/"
-#                                 if the account opens in the cPanel home directory.
+#   Variables: CMS_API_URL        where the CMS runs: https://cms.artha.co.id
+#              FTP_SERVER         FTP hostname from cPanel, without ftp://
+#              FTP_USERNAME       full name of Artha's own FTP account
+#              FTP_SERVER_DIR     site folder, ending in "/" (default "./")
 #              FTP_DRY_RUN        "true" = only list the changes, upload nothing
 #              VITE_USE_MOCK_API  "false" once the backend is ready (default: true)
 #              VITE_API_BASE_URL  backend URL (default: /api)
@@ -21,6 +24,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  repository_dispatch:
+    types: [cms-publish]
+  schedule:
+    # 17:05 UTC = 00:05 WIB. GitHub may start it some minutes late.
+    - cron: "5 17 * * *"
 
 permissions:
   contents: read
@@ -28,8 +36,11 @@ permissions:
 jobs:
   build:
     name: Typecheck & build
+    if: github.event_name == 'push' || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      CMS_API_URL: ${{ vars.CMS_API_URL }}
     steps:
       - uses: actions/checkout@v7
 
@@ -39,6 +50,10 @@ jobs:
           cache: npm
 
       - run: npm ci
+
+      # The published articles, into src/content/news/articles.json. If the CMS can't be
+      # reached, the run stops here and the live site stays as it is.
+      - run: npm run news:pull
 
       # Includes the typecheck (tsc -b). VITE_* values end up in the public JS: never put secrets here.
       - run: npm run build
@@ -73,9 +88,49 @@ jobs:
           name: dist
           path: dist/
 
-      # Uploads only changed files. Files this action uploaded earlier and that are no longer in
-      # dist/ are deleted from the server; other files on the server are left alone.
       # Pinned to a commit because this action receives the FTP password.
+      - uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ vars.FTP_SERVER }}
+          username: ${{ vars.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./dist/
+          server-dir: ${{ vars.FTP_SERVER_DIR || './' }}
+          dry-run: ${{ vars.FTP_DRY_RUN == 'true' }}
+
+  publish:
+    name: Publish articles
+    # From the CMS Publish button, or nightly. Without FTP_SERVER there is nowhere to upload.
+    if: >-
+      vars.FTP_SERVER != '' && vars.CMS_API_URL != '' &&
+      (github.event_name == 'repository_dispatch' || github.event_name == 'schedule')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: production
+    # Shares the queue with "deploy": never two uploads at once.
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    env:
+      CMS_API_URL: ${{ vars.CMS_API_URL }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      # If the CMS can't be reached, the run stops here and the live site stays as it is.
+      - run: npm run news:pull
+      - run: npm run build
+        env:
+          VITE_USE_MOCK_API: ${{ vars.VITE_USE_MOCK_API || 'true' }}
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL || '/api' }}
+
       - uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
           server: ${{ vars.FTP_SERVER }}

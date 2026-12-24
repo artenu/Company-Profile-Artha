@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PAGE_PATHS } from '@/constants/navigation';
-import { ArrowLeftIcon, buttonClasses, CheckIcon, Container, Eyebrow, Reveal } from '@/components/ui';
+import { ArrowLeftIcon, buttonClasses, Container, Eyebrow, Reveal } from '@/components/ui';
+import { formatNewsDate, type Insight } from '@/content/news';
 import { useTranslation } from '@/lib/i18n';
-import { INSIGHT_ARTICLES, type InsightArticle as InsightArticleData } from '../constants';
+import { useInsights } from '../hooks/useInsights';
+import { ArticleBody } from './ArticleBody';
 import { InsightCard } from './InsightCard';
 
 /** Progress membaca artikel (0–1) berdasarkan posisi scroll halaman. */
@@ -28,13 +30,16 @@ function useReadingProgress() {
 }
 
 interface InsightArticleProps {
-  article: InsightArticleData;
+  article: Insight;
 }
 
 export function InsightArticle({ article }: InsightArticleProps) {
-  const { t } = useTranslation();
+  const { t, lang } = useTranslation();
+  const date = formatNewsDate(article.date, lang);
   const progress = useReadingProgress();
-  const related = INSIGHT_ARTICLES.filter((item) => item.slug && item.slug !== article.slug).slice(0, 3);
+  const related = useInsights()
+    .filter((item) => item.slug !== article.slug)
+    .slice(0, 3);
 
   return (
     <>
@@ -60,73 +65,35 @@ export function InsightArticle({ article }: InsightArticleProps) {
             <div className="mt-10">
               <Eyebrow>{article.category}</Eyebrow>
             </div>
+            {date && (
+              <p className="mt-4 text-sm font-medium text-slate-500">
+                <time dateTime={article.date}>{t('insight_published', { date })}</time>
+              </p>
+            )}
             <h1 className="mt-5 max-w-4xl text-balance text-3xl font-extrabold leading-[1.12] tracking-tight text-artha-navy sm:text-4xl lg:text-[3.1rem]">
               {article.title}
             </h1>
-            {article.subtitle && <p className="mt-6 max-w-3xl text-pretty text-lg leading-8 text-slate-600">{article.subtitle}</p>}
+            <p className="mt-6 max-w-3xl text-pretty text-lg leading-8 text-slate-600">{article.excerpt}</p>
           </Container>
         </header>
 
         <Container size="lg" className="animate-fade-up [animation-delay:120ms]">
           <div className="overflow-hidden rounded-3xl shadow-card ring-1 ring-slate-900/5">
-            <img src={article.image} alt={article.alt} className="aspect-[2/1] w-full scale-[1.03] object-cover" />
+            <img
+              src={article.cover.src}
+              alt=""
+              width={article.cover.width}
+              height={article.cover.height}
+              className="aspect-[2/1] w-full scale-[1.03] object-cover"
+            />
           </div>
         </Container>
 
         {/* Isi artikel */}
         <Container size="sm" className="pt-14 sm:pt-20">
-          {article.quote && (
-            <blockquote className="relative rounded-3xl bg-artha-mist px-7 py-8 sm:px-10 sm:py-10">
-              <span className="absolute -top-5 left-7 font-serif text-7xl leading-none text-artha-blue/40 sm:left-10" aria-hidden="true">
-                “
-              </span>
-              <p className="text-balance text-xl font-semibold leading-relaxed tracking-tight text-artha-navy sm:text-2xl">{article.quote}</p>
-            </blockquote>
-          )}
-
-          <div className="article-prose mt-12">
-            {article.introduction?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-
-            {article.sections?.map((section) => (
-              <section key={section.heading}>
-                <h2>{section.heading}</h2>
-                {section.paragraphs.map((paragraph) => (
-                  <p key={paragraph}>{paragraph}</p>
-                ))}
-                {section.bullets && (
-                  <ul>
-                    {section.bullets.map((bullet) => (
-                      <li key={bullet.title} className="flex gap-4">
-                        <span className="mt-1.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-artha-navy text-white">
-                          <CheckIcon className="h-3.5 w-3.5" />
-                        </span>
-                        <span>
-                          <strong>{bullet.title}:</strong> {bullet.text}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                {section.subsections?.map((subsection) => (
-                  <div key={subsection.heading}>
-                    <h3>{subsection.heading}</h3>
-                    {subsection.paragraphs.map((paragraph) => (
-                      <p key={paragraph}>{paragraph}</p>
-                    ))}
-                  </div>
-                ))}
-              </section>
-            ))}
+          <div className="article-prose">
+            <ArticleBody blocks={article.body} />
           </div>
-
-          {article.callToAction && (
-            <aside className="relative isolate mt-14 overflow-hidden rounded-3xl bg-artha-navy-950 p-8 text-white sm:p-10">
-              <div className="bg-grid-light absolute inset-0 -z-10 opacity-70" aria-hidden="true" />
-              <div className="absolute -right-20 -top-20 -z-10 h-64 w-64 rounded-full bg-artha-blue/30 blur-3xl" aria-hidden="true" />
-              <h2 className="text-balance text-xl font-bold leading-snug sm:text-2xl">{article.callToAction.heading}</h2>
-              <p className="mt-4 text-[16px] leading-8 text-white/75">{article.callToAction.text}</p>
-            </aside>
-          )}
 
           <div className="mt-14 border-t border-slate-200 pt-8">
             <Link to={PAGE_PATHS.insight} className={buttonClasses({ variant: 'secondary' })}>
@@ -147,7 +114,7 @@ export function InsightArticle({ article }: InsightArticleProps) {
             </h2>
             <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
               {related.map((item, index) => (
-                <Reveal key={item.title} delay={index * 100} className="h-full">
+                <Reveal key={item.slug} delay={index * 100} className="h-full">
                   <InsightCard article={item} />
                 </Reveal>
               ))}
