@@ -3,7 +3,7 @@
  * Aktif bila `VITE_USE_MOCK_API` tidak bernilai `false` (lihat `.env.example`).
  * Endpoint di sini harus mengikuti kontrak yang dipakai oleh `features/<fitur>/services`.
  */
-import type { ApplicantStatus, ApplicationPayload, LoginPayload, LoginResponse } from '@/types';
+import type { ApplicantStatus, ApplicationPayload } from '@/types';
 import { ApiError } from '../apiError';
 import type { HttpMethod } from '../apiFetch';
 import { applicantsSeed } from './data/applicants';
@@ -69,14 +69,6 @@ const routes: Route[] = [
       };
       db.applicants.unshift(created);
       return created;
-    },
-  },
-  {
-    method: 'POST',
-    pattern: /^\/auth\/sso\/login$/,
-    handler: ({ body }): LoginResponse => {
-      const { email } = body as LoginPayload;
-      return { success: true, message: `Authenticated as ${email}` };
     },
   },
 ];

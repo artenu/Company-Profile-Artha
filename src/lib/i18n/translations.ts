@@ -94,14 +94,6 @@ const id = {
   careers_apply_success: 'Lamaran terkirim! Nomor Registrasi HRD Anda: {regId}',
 
   // Auth
-  login_title: 'Artha Corporate SSO',
-  login_subtitle: 'Akses portal internal Artha, Artenu, Veddira, dan Lentera.',
-  login_email: 'Email Korporat',
-  login_password: 'Kata Sandi',
-  login_submit: 'Masuk ke Portal',
-  login_submitting: 'Memproses…',
-  login_error: 'Autentikasi gagal. Silakan coba lagi.',
-  login_success: 'Autentikasi Corporate SSO berhasil.',
 
   // Validation (dipakai sebagai message di schema Yup)
   validation_name_required: 'Nama lengkap wajib diisi',
@@ -218,14 +210,6 @@ const en: Record<TranslationKey, string> = {
   careers_apply_success: 'Application submitted! Your HRD Registration ID: {regId}',
 
   // Auth
-  login_title: 'Artha Corporate SSO',
-  login_subtitle: 'Access the internal portals of Artha, Artenu, Veddira, and Lentera.',
-  login_email: 'Corporate Email',
-  login_password: 'Password',
-  login_submit: 'Sign in to Portal',
-  login_submitting: 'Signing in…',
-  login_error: 'Authentication failed. Please try again.',
-  login_success: 'Corporate SSO authentication successful.',
 
   // Validation
   validation_name_required: 'Full name is required',

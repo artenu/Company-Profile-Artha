@@ -30,6 +30,9 @@ export const PAGE_PATHS = {
   careers: '/careers',
 } as const;
 
+/** Tujuan tombol Login: halaman masuk Artha CMS. */
+export const CMS_LOGIN_URL = import.meta.env.VITE_CMS_URL || 'https://cms.artha.co.id';
+
 /** Halaman yang diawali hero gelap: header tampil transparan sampai halaman di-scroll. */
 export const IMMERSIVE_PATHS: string[] = [
   PAGE_PATHS.home,
