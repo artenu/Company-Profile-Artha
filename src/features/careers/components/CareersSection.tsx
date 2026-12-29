@@ -2,6 +2,7 @@ import { ArrowUpRightIcon, buttonClasses, Container, Eyebrow, MailIcon, PageHero
 import { COMPANIES } from '@/constants/companies';
 import { SECTION_IDS } from '@/constants/navigation';
 import { useTranslation } from '@/lib/i18n';
+import { OpeningsSection } from './OpeningsSection';
 
 const CAREERS_EMAIL = 'admin@artha.co.id';
 const CAREERS_MAILTO = `mailto:${CAREERS_EMAIL}?subject=${encodeURIComponent('Karier di Artha Company')}`;
@@ -65,6 +66,8 @@ export function CareersSection() {
           </div>
         </Reveal>
       </Container>
+
+      <OpeningsSection />
     </section>
   );
 }
