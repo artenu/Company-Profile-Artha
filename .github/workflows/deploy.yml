@@ -15,6 +15,7 @@
 #              FTP_DRY_RUN        "true" = only list the changes, upload nothing
 #              VITE_USE_MOCK_API  "false" once the backend is ready (default: true)
 #              VITE_API_BASE_URL  backend URL (default: /api)
+#              VITE_CAREERS_API_URL  where the ASS API runs (job openings); empty = none shown
 # Until FTP_SERVER is set, the deploy job is skipped and only the build runs.
 
 name: CI & Deploy
@@ -60,6 +61,7 @@ jobs:
         env:
           VITE_USE_MOCK_API: ${{ vars.VITE_USE_MOCK_API || 'true' }}
           VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL || '/api' }}
+          VITE_CAREERS_API_URL: ${{ vars.VITE_CAREERS_API_URL }}
 
       - uses: actions/upload-artifact@v7
         with:
@@ -130,6 +132,7 @@ jobs:
         env:
           VITE_USE_MOCK_API: ${{ vars.VITE_USE_MOCK_API || 'true' }}
           VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL || '/api' }}
+          VITE_CAREERS_API_URL: ${{ vars.VITE_CAREERS_API_URL }}
 
       - uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
