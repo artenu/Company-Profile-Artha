@@ -1,9 +1,9 @@
-import type { Localized } from './i18n';
+import type { Localized } from "./i18n";
 
-export type CompanyKey = 'artha' | 'veddira' | 'lentera' | 'artenu';
+export type CompanyKey = "artha" | "veddira" | "lentera" | "artenu";
 
 /** Kode entitas legal di bawah Artha Company. */
-export type EntityCode = 'ALS' | 'ATN' | 'VEI' | 'LEK';
+export type EntityCode = "ALS" | "ATN" | "VEI" | "LEK";
 
 export interface CompanyProfile {
   key: CompanyKey;
@@ -17,4 +17,5 @@ export interface CompanyProfile {
   banner: string;
   website?: { url: string; label: string };
   paragraphs: Localized<string[]>;
+  bannerMobile?: string;
 }
