@@ -1,4 +1,6 @@
+import { Link } from "react-router-dom";
 import { ArrowRightIcon, ArrowUpRightIcon } from "@/components/ui";
+import { PAGE_PATHS } from "@/constants/navigation";
 import { useTranslation } from "@/lib/i18n";
 import type { CompanyProfile } from "@/types";
 
@@ -6,16 +8,15 @@ interface PillarCardProps {
   company: CompanyProfile;
   /** Nomor urut pilar (dimulai dari 1). */
   index?: number;
-  onSelect: (company: CompanyProfile) => void;
 }
 
-export function PillarCard({ company, index, onSelect }: PillarCardProps) {
+/** Kartu pilar bisnis: membuka halaman Subsidiaries untuk perusahaan tersebut. */
+export function PillarCard({ company, index }: PillarCardProps) {
   const { t } = useTranslation();
 
   return (
-    <button
-      type="button"
-      onClick={() => onSelect(company)}
+    <Link
+      to={`${PAGE_PATHS.subsidiaries}?company=${company.key}`}
       className="group relative isolate flex min-h-[420px] w-full flex-col justify-between overflow-hidden rounded-3xl p-7 text-left shadow-card ring-1 ring-white/10 transition-shadow duration-500 hover:shadow-lift lg:min-h-[480px]">
       <img
         src={company.bannerMobile}
@@ -55,6 +56,6 @@ export function PillarCard({ company, index, onSelect }: PillarCardProps) {
           <ArrowRightIcon className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
         </span>
       </div>
-    </button>
+    </Link>
   );
 }
